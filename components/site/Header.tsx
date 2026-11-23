@@ -1,14 +1,24 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Menu, X, Sparkles } from "lucide-react";
+import { Menu, X, Sparkles, ChevronDown } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 
-const BASE_NAV = [
+// All 8 tools, alphabetical. The header used to link only 4 of them —
+// the other 4 were reachable only from homepage cards, never from a tool
+// page. Labels match the footer so the two navs never disagree.
+const TOOLS_NAV = [
+  { href: "/ai-logo-maker", label: "AI Logo Maker" },
+  { href: "/audio-cleaner", label: "Audio Cleaner" },
+  { href: "/colorize-black-and-white-photo", label: "Colorize Black-and-White Photos" },
+  { href: "/image-generator", label: "Image Generator" },
   { href: "/logo-generator", label: "Logo Generator" },
   { href: "/photo-enhancer", label: "Photo Enhancer" },
-  { href: "/image-generator", label: "Image Generator" },
-  { href: "/audio-cleaner", label: "Audio Cleaner" },
+  { href: "/photo-upscaler", label: "Photo Upscaler" },
+  { href: "/restore-old-photos", label: "Restore Old Photos" },
+];
+
+const BASE_NAV = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -22,6 +32,7 @@ const BASE_NAV = [
 // personal data — so public pages stay static.
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
@@ -44,6 +55,16 @@ export function Header() {
       cancelled = true;
     };
   }, []);
+  // Escape closes the Tools dropdown; it also closes on any link click
+  // and on a click outside (transparent overlay below).
+  useEffect(() => {
+    if (!toolsOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setToolsOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [toolsOpen]);
   const nav = [
     ...BASE_NAV,
     // Discoverability only: linking to /admin never grants access —
@@ -63,6 +84,44 @@ export function Header() {
           AI Studio
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {/* Tools dropdown: 8 tool links never fit the flat nav, and a
+              flat list of all 8 + About + Contact overflows max-w-6xl. */}
+          <div className="relative">
+            <button
+              type="button"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-[3px] px-3 font-medium hover:bg-cream dark:hover:bg-slate-800"
+              aria-haspopup="menu"
+              aria-expanded={toolsOpen}
+              aria-controls="tools-menu"
+              onClick={() => setToolsOpen((v) => !v)}
+            >
+              Tools
+              <ChevronDown size={16} aria-hidden="true" className={toolsOpen ? "rotate-180" : ""} />
+            </button>
+            {toolsOpen && (
+              <>
+                <div className="fixed inset-0 z-10 cursor-default" aria-hidden="true" onClick={() => setToolsOpen(false)} />
+                <div
+                  id="tools-menu"
+                  role="menu"
+                  aria-label="Tools"
+                  className="absolute right-0 z-20 mt-1 w-72 rounded-[3px] border-2 border-line bg-white py-1 shadow-lg dark:bg-slate-950"
+                >
+                  {TOOLS_NAV.map((item) => (
+                    <Link
+                      key={item.href}
+                      role="menuitem"
+                      href={item.href}
+                      className="block min-h-[44px] rounded-[3px] px-3 py-2.5 font-medium hover:bg-cream dark:hover:bg-slate-800"
+                      onClick={() => setToolsOpen(false)}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
           {nav.map((item) => (
             <Link key={item.href} href={item.href} className="inline-flex min-h-[44px] items-center rounded-[3px] px-3 font-medium hover:bg-cream dark:hover:bg-slate-800">
               {item.label}
@@ -82,6 +141,12 @@ export function Header() {
       </div>
       {open && (
         <nav aria-label="Mobile" className="border-t-2 border-line px-4 py-3 lg:hidden">
+          <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-[0.12em] text-muted-fg dark:text-slate-400">Tools</p>
+          {TOOLS_NAV.map((item) => (
+            <Link key={item.href} href={item.href} className="block min-h-[44px] rounded-[3px] px-2 py-2.5 font-medium hover:bg-cream dark:hover:bg-slate-800" onClick={() => setOpen(false)}>
+              {item.label}
+            </Link>
+          ))}
           {nav.map((item) => (
             <Link key={item.href} href={item.href} className="block min-h-[44px] rounded-[3px] px-2 py-2.5 font-medium hover:bg-cream dark:hover:bg-slate-800" onClick={() => setOpen(false)}>
               {item.label}
