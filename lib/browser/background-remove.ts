@@ -1,25 +1,43 @@
 // Background removal that runs entirely in the visitor's browser —
 // no upload, no server cost, no sign-in, no daily cap. The model is
-// the Silueta (U2Net-family) segmentation model published by the
-// rembg project; it is downloaded once from the rembg GitHub release
-// and then cached in IndexedDB on the visitor's device.
+// RMBG-1.4 (quantized ONNX, 44 MB), the current standard for this job,
+// from its official Hugging Face repo (briaai/RMBG-1.4). It is
+// downloaded once from Hugging Face and then cached in IndexedDB on
+// the visitor's device.
 //
-// PROVEN 2026-12-08 (Node probe with this repo's own onnxruntime-web
-// 1.31.1 + sharp, on public/gallery/man-19th-century.jpg): input
-// name "input.1", first output is a 320x320 mask in [0,1] (sigmoid
-// already applied), and Silueta's mask is a clean person-only
-// silhouette while the smaller u2netp (4.5 MB) kept half the chair
-// beside him. That is why Silueta (44 MB) is the model, not u2netp.
-// The probe script is not kept in the repo; the vitest suite below
+// WHY HUGGING FACE, NOT GITHUB (proven 2026-12-08, the hard way):
+// the first version fetched the Silueta model from a rembg GitHub
+// release asset. It passed every local test (curl downloads it;
+// the browser proof with the bytes served locally cut out a real
+// portrait cleanly) — but the LIVE browser check failed instantly
+// with "Failed to fetch", three times. Cause, measured with curl:
+// the release asset redirects to release-assets.githubusercontent.com,
+// whose final response sends NO access-control-allow-origin header,
+// so a cross-origin fetch() is refused by CORS before a single byte
+// moves. (The CSP also named the wrong host — objects, not
+// release-assets.) Hugging Face's final response DOES send
+// `access-control-allow-origin: *`, so the same fetch works.
+// Silueta's mask was cleaner on the test portrait (no chair ghost),
+// but a model the browser cannot download is not a tool at all.
+//
+// MODEL FACTS (Node probe with this repo's own onnxruntime-web
+// 1.31.1 + sharp, on public/gallery/man-19th-century.jpg, 2026-12-08):
+// input name "input", output name "output", 1024x1024, output already
+// in [0,1] (no sigmoid — the probe's sigmoid variant was nonsense),
+// mask mean 0.246 on the portrait. Normalization is mean 0.5 /
+// std 1.0 — from the repo's own preprocessor_config.json, NOT
+// ImageNet stats (the first probe used ImageNet stats and got an
+// inverted garbage mask, mean 0.979; with 0.5/1.0 it is correct).
+// The probe scripts are not kept in the repo; the vitest suite
 // covers the pure helpers, and the live tool is verified in a browser.
 import * as ort from "onnxruntime-web";
 
 export const BACKGROUND_MODEL_URL =
-  "https://github.com/danielgatis/rembg/releases/download/v0.0.0/silueta.onnx";
-/** Size of the release asset, in bytes — shown honestly in the UI. */
-export const BACKGROUND_MODEL_BYTES = 44_173_029;
-/** The model only ever sees a 320x320 image. */
-export const MODEL_INPUT_SIZE = 320;
+  "https://huggingface.co/briaai/RMBG-1.4/resolve/main/onnx/model_quantized.onnx";
+/** Size of the model file, in bytes — shown honestly in the UI. */
+export const BACKGROUND_MODEL_BYTES = 44_403_226;
+/** The model only ever sees a 1024x1024 image. */
+export const MODEL_INPUT_SIZE = 1024;
 /** onnxruntime-web wasm files load from the pinned CDN version —
  * the same pattern the old browser colorize used (see next.config.ts:
  * jsDelivr is in script-src/connect-src for exactly this). The
@@ -27,18 +45,21 @@ export const MODEL_INPUT_SIZE = 320;
 export const ONNX_WASM_PATHS =
   "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 
-const MODEL_CACHE_KEY = "silueta-v1";
+const MODEL_CACHE_KEY = "rmbg-1.4-quantized-v1";
 const DB_NAME = "ai-studio-models";
 const DB_STORE = "models";
 
-const MEAN = [0.485, 0.456, 0.406];
-const STD = [0.229, 0.224, 0.225];
+// RMBG-1.4 normalization, from the model's own
+// preprocessor_config.json: mean 0.5, std 1.0 (NOT ImageNet stats).
+const MEAN = [0.5, 0.5, 0.5];
+const STD = [1, 1, 1];
 
 export type ModelProgress = (loadedBytes: number, totalBytes: number | null) => void;
 
 /**
- * ImageNet-normalize RGBA pixels (row-major, 4 channels) into a CHW
- * float tensor for the model: (pixel/255 - mean) / std, channel-first.
+ * Normalize RGBA pixels (row-major, 4 channels) into a CHW float
+ * tensor for the model: (pixel/255 - mean) / std, channel-first.
+ * RMBG-1.4 uses mean 0.5 / std 1.0, so this is just pixel/255 - 0.5.
  */
 export function normalizeToTensor(
   rgba: Uint8ClampedArray,
@@ -214,7 +235,8 @@ export async function removeBackground(
   const width = img.naturalWidth;
   const height = img.naturalHeight;
 
-  // 1. The model sees a 320x320 copy (stretched, as rembg does).
+  // 1. The model sees a 1024x1024 copy (stretched, as the model's
+  //    own preprocessor does).
   const [, smallCtx] = canvasOf(MODEL_INPUT_SIZE, MODEL_INPUT_SIZE);
   smallCtx.drawImage(img, 0, 0, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE);
   const small = smallCtx.getImageData(0, 0, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE);
@@ -226,7 +248,7 @@ export async function removeBackground(
   const results = await session.run({ [session.inputNames[0]]: tensor });
   const mask = results[session.outputNames[0]].data as Float32Array;
 
-  // 2. Grow the 320x320 mask back to the photo's size (smooth).
+  // 2. Grow the 1024x1024 mask back to the photo's size (smooth).
   const [maskCanvas, maskCtx] = canvasOf(MODEL_INPUT_SIZE, MODEL_INPUT_SIZE);
   const maskImage = maskCtx.createImageData(MODEL_INPUT_SIZE, MODEL_INPUT_SIZE);
   const alpha = maskToAlpha(mask);

@@ -268,7 +268,7 @@ export function BackgroundRemoverTool() {
           {stage === "removing" && (
             <p className="mt-1 flex items-center gap-2 text-sm text-muted-fg dark:text-slate-400">
               <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-              This usually takes a few seconds.
+              This usually takes about 10–20 seconds.
             </p>
           )}
         </div>

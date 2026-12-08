@@ -15,19 +15,27 @@ import type { NextConfig } from "next";
 //    (the failure hides behind the first fix until the detailed
 //    error is visible). connect-src alone is not enough — module
 //    script loads are governed by script-src-elem.
-// 3. https://github.com + https://objects.githubusercontent.com:
-//    the background remover (lib/browser/background-remove.ts) fetches
-//    its model from a rembg GitHub release asset; GitHub redirects
-//    the download to objects.githubusercontent.com, and fetch follows
-//    the redirect, so BOTH origins must be in connect-src. Proven
-//    2026-12-08: the model downloads and runs from that URL.
+// 3. https://huggingface.co + https://*.cdn.hf.co +
+//    https://cdn-lfs.huggingface.co: the background remover
+//    (lib/browser/background-remove.ts) fetches its model from
+//    Hugging Face, whose resolve URL redirects to one of its file
+//    CDNs (the Xet bridge *.cdn.hf.co, or the LFS host for LFS
+//    files), and fetch follows the redirect, so ALL THREE origins
+//    must be in connect-src. Proven 2026-12-08: Hugging Face's
+//    final response sends `access-control-allow-origin: *`, so a
+//    cross-origin fetch() works. GitHub release assets do NOT send
+//    that header — the first version of this tool fetched its model
+//    from a rembg GitHub release and the live browser check failed
+//    instantly with "Failed to fetch", three times, with no download
+//    progress at all. Do not move the model back to a GitHub
+//    release asset (or any host without a CORS header).
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://va.vercel-scripts.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
-  "connect-src 'self' https://challenges.cloudflare.com https://*.supabase.co https://raw.githubusercontent.com https://cdn.jsdelivr.net https://github.com https://objects.githubusercontent.com",
+  "connect-src 'self' https://challenges.cloudflare.com https://*.supabase.co https://raw.githubusercontent.com https://cdn.jsdelivr.net https://huggingface.co https://*.cdn.hf.co https://cdn-lfs.huggingface.co",
   "frame-src https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",

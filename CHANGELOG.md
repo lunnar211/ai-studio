@@ -3,21 +3,37 @@
 ## 2026-12-08 — background remover added (daily website research + upgrade, deep dive: AI Studio)
 
 - NEW TOOL `/background-remover`: free, unlimited, no sign-in, no
-  watermark. Runs entirely in the visitor's browser (Silueta ONNX
-  model via this repo's onnxruntime-web 1.31.1) — the photo is never
-  uploaded. First photo on a device downloads the 44 MB model once
-  from the rembg GitHub release and saves it in IndexedDB; later
+  watermark. Runs entirely in the visitor's browser (RMBG-1.4
+  quantized ONNX via this repo's onnxruntime-web 1.31.1) — the photo
+  is never uploaded. First photo on a device downloads the 44 MB
+  model once from Hugging Face and saves it in IndexedDB; later
   photos start at once. Transparent PNG + white-background JPG
   downloads, before/after view on a checkerboard.
-- MODEL CHOICE (proven, not guessed): the default CDNs failed —
-  jsDelivr refuses the @imgly data package (150 MB package limit),
-  staticimgly.com 404s everything, unpkg 404s — so the model comes
-  from the rembg GitHub release asset instead. A Node probe ran both
-  candidate models on a real portrait: Silueta's mask is a clean
-  person-only silhouette; the smaller u2netp (4.5 MB) kept half the
-  chair beside him. That is why Silueta, not u2netp.
-- CSP: connect-src gains https://github.com + https://objects.githubusercontent.com
-  (the release asset redirects github.com → objects.githubusercontent.com).
+- MODEL HOST — LIVE CHECK CAUGHT A REAL BUG (2026-12-08): the first
+  version fetched the Silueta model from a rembg GitHub release
+  asset. It passed every local test (curl downloads it; the browser
+  proof with the bytes served locally cut out a real portrait
+  cleanly) — but the live browser check failed instantly with
+  "Failed to fetch", three times, no download progress. Measured
+  cause: the release asset redirects to
+  release-assets.githubusercontent.com, whose final response sends
+  NO access-control-allow-origin header, so a cross-origin fetch()
+  is refused by CORS before a byte moves. (The CSP also named the
+  wrong host — objects, not release-assets.) The model now comes
+  from the official briaai/RMBG-1.4 Hugging Face repo, whose final
+  response sends `access-control-allow-origin: *` (verified with
+  curl). Never move the model to a host without a CORS header.
+- MODEL FACTS (Node probe, same portrait): RMBG-1.4 quantized,
+  input "input", output "output", 1024x1024, output already in
+  [0,1], mask mean 0.246. Normalization is mean 0.5 / std 1.0 from
+  the model's own preprocessor_config.json — the first probe used
+  ImageNet stats and got an inverted garbage mask (mean 0.979).
+  The default CDNs failed for the Silueta model first — jsDelivr
+  refuses the @imgly data package (150 MB package limit),
+  staticimgly.com 404s everything, unpkg 404s.
+- CSP: connect-src gains https://huggingface.co + https://*.cdn.hf.co
+  + https://cdn-lfs.huggingface.co (the resolve redirect lands on
+  one of the file CDNs); the GitHub hosts are removed again.
   No new npm dependency, no tracked file over the deploy size limit
   (the 44 MB model is a runtime download, never in the repo).
 - DISCOVERABILITY: the tool is linked from the header Tools menu (now
