@@ -44,6 +44,7 @@ export default async function PricingPage() {
           <ul className="mt-4 list-disc space-y-2 pl-6">
             <li>Unlimited logo requests (each request gives 3 variants)</li>
             <li>Unlimited photo enhance via the free server route + local sharpening, no daily cap, no account needed</li>
+            <li>Unlimited background removal — runs in your browser, your photo is never uploaded</li>
             <li>Colorize and restore: part of the free tier, not set up right now — the photo enhancer shows when they are back</li>
             <li>Logo downloads: SVG and 1024px PNG</li>
             <li>Photo downloads: PNG, JPG, or WebP</li>

@@ -1,5 +1,37 @@
 # CHANGELOG — AI Studio
 
+## 2026-12-08 — background remover added (daily website research + upgrade, deep dive: AI Studio)
+
+- NEW TOOL `/background-remover`: free, unlimited, no sign-in, no
+  watermark. Runs entirely in the visitor's browser (Silueta ONNX
+  model via this repo's onnxruntime-web 1.31.1) — the photo is never
+  uploaded. First photo on a device downloads the 44 MB model once
+  from the rembg GitHub release and saves it in IndexedDB; later
+  photos start at once. Transparent PNG + white-background JPG
+  downloads, before/after view on a checkerboard.
+- MODEL CHOICE (proven, not guessed): the default CDNs failed —
+  jsDelivr refuses the @imgly data package (150 MB package limit),
+  staticimgly.com 404s everything, unpkg 404s — so the model comes
+  from the rembg GitHub release asset instead. A Node probe ran both
+  candidate models on a real portrait: Silueta's mask is a clean
+  person-only silhouette; the smaller u2netp (4.5 MB) kept half the
+  chair beside him. That is why Silueta, not u2netp.
+- CSP: connect-src gains https://github.com + https://objects.githubusercontent.com
+  (the release asset redirects github.com → objects.githubusercontent.com).
+  No new npm dependency, no tracked file over the deploy size limit
+  (the 44 MB model is a runtime download, never in the repo).
+- DISCOVERABILITY: the tool is linked from the header Tools menu (now
+  9 tools), footer, sitemap, homepage workbench (now 5 workstations),
+  homepage headline ("Free tools — no sign-up, no watermark"), FAQ and
+  the Free plan on /pricing.
+- LINT: the one warning is gone (unused `capability` parameter removed
+  from notConfiguredError + its 6 call sites; the user-facing message
+  never named a provider, so nothing shown to visitors changed).
+- TESTS: vitest 206/206 (new tests/background-remove.test.ts: tensor
+  math, mask cleanup, model URL, pinned wasm version, CSP origins,
+  nav/sitemap links) + Playwright tests/e2e/background-remover.spec.ts
+  (page render + full end-to-end removal of a real portrait).
+
 ## 2026-11-01 — browser colorize fixed (master, live via auto-deploy)
 
 - ROOT CAUSE (proven, not guessed): the site's CSP `script-src`

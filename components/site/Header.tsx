@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import { Menu, X, Sparkles, ChevronDown } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 
-// All 8 tools, alphabetical. The header used to link only 4 of them —
+// All 9 tools, alphabetical. The header used to link only 4 of them —
 // the other 4 were reachable only from homepage cards, never from a tool
 // page. Labels match the footer so the two navs never disagree.
 const TOOLS_NAV = [
   { href: "/ai-logo-maker", label: "AI Logo Maker" },
   { href: "/audio-cleaner", label: "Audio Cleaner" },
+  { href: "/background-remover", label: "Background Remover" },
   { href: "/colorize-black-and-white-photo", label: "Colorize Black-and-White Photos" },
   { href: "/image-generator", label: "Image Generator" },
   { href: "/logo-generator", label: "Logo Generator" },

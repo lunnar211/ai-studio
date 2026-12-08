@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-// The workbench: four named workstations, each with the one thing you
+// The workbench: five named workstations, each with the one thing you
 // walk away with. Image Generator and Audio Cleaner need a sign-in —
 // said on the card, not discovered after a redirect.
 const WORKBENCH = [
@@ -35,6 +35,12 @@ const WORKBENCH = [
     href: "/photo-enhancer", name: "Photo darkroom",
     walkAway: "You walk away with a sharper PNG",
     desc: "Upload a JPG, PNG or WebP photo and get a sharper, upscaled version back. Compare before and after with a slider, then download PNG, JPG, or WebP.",
+    signIn: false,
+  },
+  {
+    href: "/background-remover", name: "Background bench",
+    walkAway: "You walk away with a PNG with no background",
+    desc: "Drop in a photo and get the same photo with the background removed — a transparent PNG for a shop listing or a design. It runs in your browser, so the photo is never uploaded.",
     signIn: false,
   },
   {
@@ -52,7 +58,7 @@ const WORKBENCH = [
 ];
 
 const FAQS = [
-  { q: "Is AI Studio really free?", a: `Yes. Photo enhance is free and unlimited, with no account and no payment details. Logo generation is free and unlimited too — one logo request gives 3 variants. Colorize and restore are part of the free tier, and the photo enhancer shows whether they are available at the moment. The only limit anywhere is abuse protection: 5 requests per minute per visitor. Signing in keeps the same free use and adds saved logo history; Premium adds fast paid-GPU photo processing, HD 4x, face enhance and priority, and is sold through Paddle (see Pricing).` },
+  { q: "Is AI Studio really free?", a: `Yes. Photo enhance is free and unlimited, with no account and no payment details. Logo generation is free and unlimited too — one logo request gives 3 variants. Background removal runs in your browser and is free and unlimited too. Colorize and restore are part of the free tier, and the photo enhancer shows whether they are available at the moment. The only limit anywhere is abuse protection: 5 requests per minute per visitor. Signing in keeps the same free use and adds saved logo history; Premium adds fast paid-GPU photo processing, HD 4x, face enhance and priority, and is sold through Paddle (see Pricing).` },
   { q: "What happens to my uploaded photos?", a: "Files are processed on our server and deleted immediately after processing (max 60 minutes in any case). We never list, share or train on them." },
   { q: "Can I use a generated logo for my business?", a: "Yes. Logos are generated as original geometry from your description. Prompts that reference existing brands, characters or public figures are refused, so the result is yours to use. For trademark registration, get independent legal advice." },
   { q: "Why does the enhancer sometimes say standard quality?", a: "When the AI upscaler is not configured or is unavailable, we fall back to a standard sharpening and upscaling pipeline and label it honestly. Standard results are still sharper and larger than the original, but they are not AI upscaling." },
@@ -97,7 +103,7 @@ export default function Home() {
           darkroom. Drag the slider on a real 19th-century portrait; the
           tool is demonstrated, not described. */}
       <section className="border-4 border-brand bg-white p-6 sm:p-10 dark:bg-slate-900">
-        <p className="text-base font-semibold text-brand-dark">Free tools, no account needed for the free tier</p>
+        <p className="text-base font-semibold text-brand-dark">Free tools — no sign-up, no watermark</p>
         <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold italic leading-tight sm:text-5xl">
           Old photos, made sharper. Logos, made from scratch.
         </h1>
@@ -119,7 +125,7 @@ export default function Home() {
       <section aria-labelledby="workbench-heading" className="mt-12">
         <h2 id="workbench-heading" className="font-display text-3xl font-bold italic">The workbench</h2>
         <p className="mt-3 max-w-2xl text-muted-fg dark:text-slate-300">
-          Four workstations. Pick one, do the job, leave with the file.
+          Five workstations. Pick one, do the job, leave with the file.
         </p>
         <div className="mt-5 space-y-5">
           {WORKBENCH.map((t) => (

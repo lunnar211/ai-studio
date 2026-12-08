@@ -110,7 +110,7 @@ export async function routeText(opts: {
     }
   }
   if (lastError && lastError.code === "AI_NOT_CONFIGURED") throw lastError;
-  if (candidates.length === 0) throw notConfiguredError("text");
+  if (candidates.length === 0) throw notConfiguredError();
   throw lastError ?? new AiError("AI_FAILED", "No AI provider could answer.", 502);
 }
 
@@ -184,7 +184,7 @@ export async function routeStt(opts: {
   timeoutMs?: number;
 }): Promise<AiTextResult> {
   const settings = await getSettings();
-  if (!providerEnabled("groq", settings)) throw notConfiguredError("stt");
+  if (!providerEnabled("groq", settings)) throw notConfiguredError();
   if (isTripped("groq")) throw new AiError("AI_BUSY", "Speech recognition is busy right now. Please try again shortly.", 503);
   try {
     const result = await groqTranscribe({ audio: opts.audio, filename: opts.filename, mime: opts.mime, timeoutMs: opts.timeoutMs });
@@ -206,7 +206,7 @@ export async function routeTts(opts: {
   userId?: string | null;
 }): Promise<{ audio: Buffer; provider: "elevenlabs"; model: string }> {
   const settings = await getSettings();
-  if (!providerEnabled("elevenlabs", settings)) throw notConfiguredError("tts");
+  if (!providerEnabled("elevenlabs", settings)) throw notConfiguredError();
   return elevenlabsSpeak({ text: opts.text, voiceId: opts.voiceId });
 }
 
@@ -360,7 +360,7 @@ export async function routeColorizeStart(opts: {
   const allSettings = await getSettings();
   const provider = getImageProvider();
   if (!provider || provider.colorizeModel() === "" || !providerEnabled("replicate", allSettings) || isTripped("replicate")) {
-    throw notConfiguredError("image-colorize");
+    throw notConfiguredError();
   }
   const cap = await checkSpendCap();
   if (!cap.ok) {
@@ -406,7 +406,7 @@ export async function routeUpscaleStart(opts: {
   const allSettings = await getSettings();
   const provider = getImageProvider();
   if (!provider || provider.upscaleModel() === "" || !providerEnabled("replicate", allSettings) || isTripped("replicate")) {
-    throw notConfiguredError("image-upscale");
+    throw notConfiguredError();
   }
   const cap = await checkSpendCap();
   if (!cap.ok) {
@@ -451,7 +451,7 @@ export async function routeRestoreStart(opts: {
   const allSettings = await getSettings();
   const provider = getImageProvider();
   if (!provider || provider.restoreModel() === "" || !providerEnabled("replicate", allSettings) || isTripped("replicate")) {
-    throw notConfiguredError("image-colorize");
+    throw notConfiguredError();
   }
   const cap = await checkSpendCap();
   if (!cap.ok) {

@@ -113,7 +113,7 @@ export class AiError extends Error {
 }
 
 /** Error shown when no provider for a capability is configured. */
-export function notConfiguredError(capability: AiCapability): AiError {
+export function notConfiguredError(): AiError {
   return new AiError(
     "AI_NOT_CONFIGURED",
     `That AI feature is not configured yet. The site owner needs to add the provider key first.`,

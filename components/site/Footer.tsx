@@ -20,6 +20,7 @@ export function Footer() {
               ["/photo-enhancer", "Photo Enhancer"],
               ["/image-generator", "Image Generator"],
               ["/audio-cleaner", "Audio Cleaner"],
+              ["/background-remover", "Background Remover"],
               ["/colorize-black-and-white-photo", "Colorize Black-and-White Photos"],
               ["/restore-old-photos", "Restore Old Photos"],
               ["/photo-upscaler", "Photo Upscaler"],

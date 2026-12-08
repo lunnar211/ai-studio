@@ -15,6 +15,8 @@ export type AnalyticsEventName =
   | "photo_download"
   | "logo_generate"
   | "logo_download"
+  | "background_remove"
+  | "background_download"
   | "upgrade_click";
 
 export function analyticsConsented(): boolean {
