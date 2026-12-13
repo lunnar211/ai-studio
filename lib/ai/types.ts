@@ -23,6 +23,7 @@ export type AiPlan = "FREE" | "PREMIUM";
 export type AiProviderId =
   | "groq"
   | "gemini"
+  | "explabs"
   | "openrouter"
   | "nvidia"
   | "elevenlabs"

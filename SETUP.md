@@ -72,7 +72,7 @@ from chat:
 | `REPLICATE_COLORIZE_MODEL` (+ optional `_VERSION`) | Replicate model slug for colorize, e.g. `piddnad/ddcolor`. Empty = colorize via Space/browser only. |
 | `REPLICATE_UPSCALE_MODEL` (+ optional `_VERSION`) | Replicate model slug for upscale, e.g. `nightmareai/real-esrgan`. Empty = Sharp fallback only. |
 | `REPLICATE_RESTORE_MODEL` (+ optional `_VERSION`) | Replicate model slug for restore, e.g. `tencentarc/gfpgan`. Empty = restore step skipped with an honest notice. |
-| `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `NVIDIA_API_KEY`, `ELEVENLABS_API_KEY` | Each provider's dashboard (Phase 0 adapters; paste + redeploy to activate). |
+| `GEMINI_API_KEY`, `EXPLABS_API_KEY` (+ optional `EXPLABS_MODEL`, default `experiential-medium`), `OPENROUTER_API_KEY`, `NVIDIA_API_KEY`, `ELEVENLABS_API_KEY` | Each provider's dashboard (Phase 0 adapters; paste + redeploy to activate). |
 | `GROQ_API_KEY` | Already set in Production (logo + STT). Do not overwrite. |
 
 Then **redeploy** the ai-studio project. Do NOT set `HF_ENABLED=true`

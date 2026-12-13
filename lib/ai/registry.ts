@@ -51,6 +51,13 @@ export const PROVIDERS: ProviderDef[] = [
     cost: "cheap",
   },
   {
+    id: "explabs",
+    envKey: "EXPLABS_API_KEY",
+    capabilities: ["text", "moderation-text"],
+    label: "Experiential Labs",
+    cost: "cheap",
+  },
+  {
     id: "openrouter",
     envKey: "OPENROUTER_API_KEY",
     capabilities: ["text", "moderation-text"],
@@ -150,9 +157,10 @@ export function providerEnabled(
 const PRIORITY: Record<AiCapability, { free: AiProviderId[]; premium: AiProviderId[] }> = {
   // Text: only providers with a real text adapter. NVIDIA is a vision +
   // safety provider (its chat models are not wired for plain text here).
+  // Experiential Labs sits right after Groq/Gemini, ahead of OpenRouter.
   text: {
-    free: ["groq", "openrouter", "gemini"],
-    premium: ["groq", "gemini", "openrouter"],
+    free: ["groq", "gemini", "explabs", "openrouter"],
+    premium: ["groq", "gemini", "explabs", "openrouter"],
   },
   // Vision: only providers with a real vision adapter. Groq has no
   // vision model on this key, so it is not listed (local heuristics
@@ -192,11 +200,12 @@ const PRIORITY: Record<AiCapability, { free: AiProviderId[]; premium: AiProvider
     free: ["elevenlabs"],
     premium: ["elevenlabs"],
   },
-  // OpenRouter is the moderation fallback: it runs only when NVIDIA
-  // fails (Groq has no classifier adapter, so the router skips it).
+  // Experiential Labs, then OpenRouter, are the moderation fallbacks:
+  // they run only when NVIDIA fails (Groq has no classifier adapter,
+  // so the router skips it).
   "moderation-text": {
-    free: ["nvidia", "groq", "openrouter"],
-    premium: ["nvidia", "groq", "openrouter"],
+    free: ["nvidia", "groq", "explabs", "openrouter"],
+    premium: ["nvidia", "groq", "explabs", "openrouter"],
   },
   "moderation-image": {
     free: [],

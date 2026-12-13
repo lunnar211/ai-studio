@@ -11,6 +11,7 @@ import { logAiUsage } from "./usage";
 import { priorityFor, providerDef, providerEnabled } from "./registry";
 import { groqChat, groqTranscribe } from "./adapters/groq";
 import { geminiChat, geminiAnalyzePhoto } from "./adapters/gemini";
+import { explabsChat, explabsModerateText } from "./adapters/explabs";
 import { openrouterChat, openrouterModerateText } from "./adapters/openrouter";
 import { nvidiaAnalyzePhoto, nvidiaModerateText } from "./adapters/nvidia";
 import { elevenlabsSpeak } from "./adapters/elevenlabs";
@@ -94,6 +95,8 @@ export async function routeText(opts: {
         result = await groqChat({ system: opts.system, user: opts.user, temperature: opts.temperature, maxTokens: opts.maxTokens, timeoutMs: opts.timeoutMs, model: opts.model });
       } else if (provider === "gemini") {
         result = await geminiChat({ system: opts.system, user: opts.user, timeoutMs: opts.timeoutMs });
+      } else if (provider === "explabs") {
+        result = await explabsChat({ system: opts.system, user: opts.user, temperature: opts.temperature, maxTokens: opts.maxTokens, timeoutMs: opts.timeoutMs, model: opts.model });
       } else if (provider === "openrouter") {
         result = await openrouterChat({ system: opts.system, user: opts.user, temperature: opts.temperature, maxTokens: opts.maxTokens, timeoutMs: opts.timeoutMs, model: opts.model });
       } else {
@@ -227,6 +230,11 @@ export async function routeModerationText(opts: {
     try {
       if (provider === "nvidia") {
         const r = await nvidiaModerateText({ text: opts.text });
+        recordSuccess(provider);
+        return { ...r, checked: true };
+      }
+      if (provider === "explabs") {
+        const r = await explabsModerateText({ text: opts.text });
         recordSuccess(provider);
         return { ...r, checked: true };
       }

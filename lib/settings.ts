@@ -22,6 +22,7 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   // must be listed here so /api/admin/settings accepts them.
   "ai.provider.groq": "true",
   "ai.provider.gemini": "true",
+  "ai.provider.explabs": "true",
   "ai.provider.openrouter": "true",
   "ai.provider.nvidia": "true",
   "ai.provider.elevenlabs": "true",
