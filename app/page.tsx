@@ -50,6 +50,12 @@ const WORKBENCH = [
     signIn: true,
   },
   {
+    href: "/qr-code-generator", name: "QR bench",
+    walkAway: "You walk away with a QR code that never expires",
+    desc: "Make a QR code for a link or menu, your Wi-Fi, text, email or phone. It is drawn in your browser — nothing is uploaded — and downloads as PNG or SVG.",
+    signIn: false,
+  },
+  {
     href: "/audio-cleaner", name: "Audio bench",
     walkAway: "You walk away with a clean WAV",
     desc: "Upload an audio file, and clean it in your browser: noise gate, trim, and normalize. Preview before and after, then download WAV. The file never leaves your device.",
@@ -125,7 +131,7 @@ export default function Home() {
       <section aria-labelledby="workbench-heading" className="mt-12">
         <h2 id="workbench-heading" className="font-display text-3xl font-bold italic">The workbench</h2>
         <p className="mt-3 max-w-2xl text-muted-fg dark:text-slate-300">
-          Five workstations. Pick one, do the job, leave with the file.
+          Six workstations. Pick one, do the job, leave with the file.
         </p>
         <div className="mt-5 space-y-5">
           {WORKBENCH.map((t) => (

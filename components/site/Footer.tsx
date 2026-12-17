@@ -25,6 +25,7 @@ export function Footer() {
               ["/restore-old-photos", "Restore Old Photos"],
               ["/photo-upscaler", "Photo Upscaler"],
               ["/ai-logo-maker", "AI Logo Maker"],
+              ["/qr-code-generator", "QR Code Generator"],
               ["/pricing", "Pricing"],
               ["/faq", "FAQ"],
               ["/about", "About"],
