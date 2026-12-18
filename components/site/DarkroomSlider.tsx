@@ -23,7 +23,7 @@ export function DarkroomSlider() {
           aria-hidden="true"
           fill
           sizes="(max-width: 640px) 100vw, 800px"
-          className="object-cover object-top"
+          className="object-cover object-[50%_22%]"
           priority
         />
         {/* Before (original) on top, clipped to the left of the slider. */}
@@ -33,7 +33,7 @@ export function DarkroomSlider() {
             alt=""
             fill
             sizes="(max-width: 640px) 100vw, 800px"
-            className="object-cover object-top"
+            className="object-cover object-[50%_22%]"
             style={{ width: `${100 / Math.max(pos, 1) * 100}%`, maxWidth: "none" }}
             priority
           />

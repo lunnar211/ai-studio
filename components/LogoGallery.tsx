@@ -77,7 +77,7 @@ export default function LogoGallery({ onPick }: { onPick: (prompt: string, brand
             aria-label={`Use example: ${item.title}`}
           >
             <span className="block aspect-square w-full overflow-hidden rounded-[3px] bg-cream dark:bg-slate-800 [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: item.svg }} />
-            <span className="mt-2 block truncate text-center font-medium">{item.title}</span>
+            <span className="mt-2 block min-h-[2.5rem] break-words text-center text-sm font-medium leading-tight">{item.title}</span>
           </button>
         ))}
       </div>

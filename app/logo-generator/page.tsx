@@ -31,7 +31,7 @@ const faqLd = {
   "@type": "FAQPage",
   mainEntity: [
     { "@type": "Question", name: "Can I use the logo commercially?", acceptedAnswer: { "@type": "Answer", text: "Yes. Logos are generated as original geometry from your description. Prompts referencing existing brands, characters or public figures are refused." } },
-    { "@type": "Question", name: "What file formats can I download?", acceptedAnswer: { "@type": "Answer", text: "SVG (vector, infinitely scalable) and PNG at 1024 by 1024 pixels with a transparent background." } },
+    { "@type": "Question", name: "What file formats can I download?", acceptedAnswer: { "@type": "Answer", text: "SVG (vector, infinitely scalable) and PNG with a transparent background at 1024, 512 (profile picture), 180 (phone home-screen icon) or 32 pixels (website favicon)." } },
     { "@type": "Question", name: "Why was my prompt refused?", acceptedAnswer: { "@type": "Answer", text: "Prompts that reference trademarked brands, copyrighted characters, celebrities or existing logos are refused. Rephrase with an original concept." } },
   ],
 };
@@ -82,7 +82,7 @@ export default function LogoPage() {
         <h2 id="faq-logo" className="font-display text-2xl font-bold italic">Questions</h2>
         <div className="mt-4 space-y-4">
           <div className="border-2 border-line bg-white p-5 dark:bg-slate-900"><h3 className="font-bold">Can I use the logo commercially?</h3><p className="mt-1 text-muted-fg dark:text-slate-300">Yes, for your own business, products and marketing. For trademark registration, get independent legal advice.</p></div>
-          <div className="border-2 border-line bg-white p-5 dark:bg-slate-900"><h3 className="font-bold">What formats can I download?</h3><p className="mt-1 text-muted-fg dark:text-slate-300">SVG for vector editing and scaling, and PNG at 1024 by 1024 pixels with a transparent background.</p></div>
+          <div className="border-2 border-line bg-white p-5 dark:bg-slate-900"><h3 className="font-bold">What formats can I download?</h3><p className="mt-1 text-muted-fg dark:text-slate-300">SVG for vector editing and scaling, and PNG with a transparent background at 1024, 512 (profile picture), 180 (phone home-screen icon) or 32 pixels (website favicon) — pick the size above your variants.</p></div>
           <div className="border-2 border-line bg-white p-5 dark:bg-slate-900"><h3 className="font-bold">Why was my prompt refused?</h3><p className="mt-1 text-muted-fg dark:text-slate-300">It matched a brand, character or public figure. Rephrase with an original concept and try again.</p></div>
         </div>
       </section>

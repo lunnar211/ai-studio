@@ -24,7 +24,10 @@ export function QrTool() {
   const [fields, setFields] = useState<Record<string, string>>({ security: "WPA" });
   const [dark, setDark] = useState("#111111");
   const [light, setLight] = useState("#ffffff");
-  const [pngUrl, setPngUrl] = useState<string | null>(null);
+  // The QR image is stored with the exact inputs it was drawn for, so
+  // a stale image is never shown for new inputs (and no state is set
+  // synchronously inside the effect below).
+  const [png, setPng] = useState<{ key: string; url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -35,14 +38,17 @@ export function QrTool() {
   const ratio = contrastRatio(dark, light);
   const lowContrast = ratio !== null && ratio < 3;
 
+  const pngKey = payload ? `${payload}|${dark}|${light}` : null;
+  const pngUrl = png && pngKey && png.key === pngKey ? png.url : null;
+
   useEffect(() => {
+    if (!payload || !pngKey) return;
     let cancelled = false;
-    if (!payload) { setPngUrl(null); return; }
     QRCode.toDataURL(payload, { width: 512, margin: 2, errorCorrectionLevel: "M", color: { dark, light } })
-      .then((url) => { if (!cancelled) { setPngUrl(url); setError(null); } })
+      .then((url) => { if (!cancelled) { setPng({ key: pngKey, url }); setError(null); } })
       .catch(() => { if (!cancelled) setError("That content could not be turned into a QR code. Shorten it and try again."); });
     return () => { cancelled = true; };
-  }, [payload, dark, light]);
+  }, [payload, pngKey, dark, light]);
 
   async function download(kindOut: "png" | "svg") {
     if (!payload) return;

@@ -10,6 +10,11 @@ import {
   hasCachedModel,
   removeBackground,
 } from "@/lib/browser/background-remove";
+import {
+  BACKGROUND_COLOURS,
+  colouredFileName,
+  normaliseHexColour,
+} from "@/lib/browser/background-colour";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -40,6 +45,9 @@ export function BackgroundRemoverTool() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [dragOver, setDragOver] = useState(false);
+  // Solid colour to put behind the cut-out (null = transparent).
+  const [bgHex, setBgHex] = useState<string | null>(null);
+  const [customHex, setCustomHex] = useState("#2563eb");
   const inputRef = useRef<HTMLInputElement>(null);
   // Every blob URL the tool creates, so they are all released when
   // the page is left. Re-picking a file revokes the old URLs at once
@@ -76,6 +84,7 @@ export function BackgroundRemoverTool() {
     setStage("idle");
     setStageNote("");
     setModelProgress(null);
+    setBgHex(null);
     if (!ACCEPTED_TYPES.includes(f.type)) {
       setError(WRONG_TYPE_ERROR);
       return;
@@ -142,8 +151,9 @@ export function BackgroundRemoverTool() {
     trackEvent("background_download");
   }
 
-  async function downloadJpg() {
+  async function downloadColoured(ext: "jpg" | "png") {
     if (!afterUrl) return;
+    const hex = normaliseHexColour(bgHex ?? "#ffffff") ?? "#ffffff";
     try {
       const img = new Image();
       await new Promise<void>((resolve, reject) => {
@@ -156,20 +166,22 @@ export function BackgroundRemoverTool() {
       canvas.height = img.naturalHeight;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = hex;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, ext === "jpg" ? "image/jpeg" : "image/png", 0.92),
+      );
       if (!blob) return;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = afterName.replace(/\.png$/, ".jpg");
+      a.download = colouredFileName(afterName, hex, ext);
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
       trackEvent("background_download");
     } catch {
-      setError("The JPG download could not be made. The PNG download still works.");
+      setError("That download could not be made. The transparent PNG download still works.");
     }
   }
 
@@ -301,7 +313,9 @@ export function BackgroundRemoverTool() {
             />
           </figure>
           <figure className="border-2 border-line bg-white p-4 dark:bg-slate-900">
-            <figcaption className="mb-2 font-semibold">After — transparent background</figcaption>
+            <figcaption className="mb-2 font-semibold">
+              After — {bgHex ? `on ${bgHex}` : "transparent background"}
+            </figcaption>
             {afterUrl ? (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -309,19 +323,89 @@ export function BackgroundRemoverTool() {
                   src={afterUrl}
                   alt="Photo with the background removed"
                   className="max-h-[420px] w-full object-contain"
-                  style={{
-                    backgroundImage:
-                      "repeating-conic-gradient(#d1d5db 0% 25%, #ffffff 0% 50%)",
-                    backgroundSize: "24px 24px",
-                  }}
+                  style={
+                    bgHex
+                      ? { backgroundColor: bgHex }
+                      : {
+                          backgroundImage:
+                            "repeating-conic-gradient(#d1d5db 0% 25%, #ffffff 0% 50%)",
+                          backgroundSize: "24px 24px",
+                        }
+                  }
                 />
+                <div className="mt-4">
+                  <p className="font-semibold" id="bg-colour-label">
+                    Put it on a colour
+                  </p>
+                  <p className="mt-1 text-sm text-muted-fg dark:text-slate-400">
+                    Pick a colour to preview the cut-out on it — good for shop listings and
+                    profile pictures. Transparent keeps no background at all.
+                  </p>
+                  <div
+                    className="mt-2 flex flex-wrap items-center gap-2"
+                    role="group"
+                    aria-labelledby="bg-colour-label"
+                  >
+                    {BACKGROUND_COLOURS.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        aria-pressed={bgHex === c.hex}
+                        aria-label={`Background: ${c.label}`}
+                        title={c.label}
+                        onClick={() => setBgHex(c.hex)}
+                        className={`flex min-h-[44px] items-center gap-2 rounded-[3px] border-2 px-3 font-medium ${
+                          bgHex === c.hex
+                            ? "border-brand bg-cream dark:bg-slate-800"
+                            : "border-line bg-white dark:bg-slate-900"
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="inline-block h-5 w-5 rounded-[3px] border border-line"
+                          style={
+                            c.hex
+                              ? { backgroundColor: c.hex }
+                              : {
+                                  backgroundImage:
+                                    "repeating-conic-gradient(#d1d5db 0% 25%, #ffffff 0% 50%)",
+                                  backgroundSize: "10px 10px",
+                                }
+                          }
+                        />
+                        {c.label}
+                      </button>
+                    ))}
+                    <label className="flex min-h-[44px] items-center gap-2 rounded-[3px] border-2 border-line bg-white px-3 font-medium dark:bg-slate-900">
+                      <input
+                        type="color"
+                        aria-label="Custom background colour"
+                        value={customHex}
+                        onChange={(e) => {
+                          const hex = normaliseHexColour(e.target.value);
+                          if (hex) {
+                            setCustomHex(hex);
+                            setBgHex(hex);
+                          }
+                        }}
+                        className="h-8 w-10 cursor-pointer"
+                      />
+                      Custom
+                    </label>
+                  </div>
+                </div>
                 <div className="mt-3 flex flex-wrap gap-3">
                   <Button type="button" variant="secondary" onClick={downloadPng}>
                     <Download size={18} aria-hidden="true" /> Download PNG (transparent)
                   </Button>
-                  <Button type="button" variant="outline" onClick={downloadJpg}>
-                    <Download size={18} aria-hidden="true" /> Download JPG (white background)
+                  <Button type="button" variant="outline" onClick={() => downloadColoured("jpg")}>
+                    <Download size={18} aria-hidden="true" /> Download JPG on {bgHex ?? "#ffffff"}
                   </Button>
+                  {bgHex && (
+                    <Button type="button" variant="outline" onClick={() => downloadColoured("png")}>
+                      <Download size={18} aria-hidden="true" /> Download PNG on {bgHex}
+                    </Button>
+                  )}
                 </div>
               </>
             ) : (

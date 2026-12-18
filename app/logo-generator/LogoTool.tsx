@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Alert, Label, TextInput, TextArea, Select } from "@/components/ui/field";
 import { TurnstileWidget } from "@/components/site/TurnstileWidget";
 import LogoGallery from "@/components/LogoGallery";
+import { LOGO_PNG_SIZES, logoPngFileName } from "@/lib/browser/logo-sizes";
 
 // Mockup preview is client-only and below the fold: lazy-load it so the
 // generator page's first paint stays light.
@@ -37,7 +38,7 @@ const STAGES = [
   "Polishing 3 variants…",
 ];
 
-async function svgToPngBlob(svg: string): Promise<Blob> {
+async function svgToPngBlob(svg: string, px = 1024): Promise<Blob> {
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
   try {
     const img = new Image();
@@ -47,11 +48,11 @@ async function svgToPngBlob(svg: string): Promise<Blob> {
       img.src = url;
     });
     const canvas = document.createElement("canvas");
-    canvas.width = 1024;
-    canvas.height = 1024;
+    canvas.width = px;
+    canvas.height = px;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("canvas unavailable");
-    ctx.drawImage(img, 0, 0, 1024, 1024);
+    ctx.drawImage(img, 0, 0, px, px);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("PNG conversion failed");
     return blob;
@@ -83,6 +84,7 @@ export function LogoTool() {
   const [selected, setSelected] = useState(0);
   const [copied, setCopied] = useState<number | null>(null);
   const [regenIndex, setRegenIndex] = useState<number | null>(null);
+  const [pngSize, setPngSize] = useState(1024);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -221,10 +223,15 @@ export function LogoTool() {
 
   async function downloadPng(svg: string, index: number) {
     setError("");
+    trackEvent("logo_download");
     try {
-      const blob = await svgToPngBlob(svg);
-      downloadBlob(blob, `logo-${index + 1}.png`);
+      const blob = await svgToPngBlob(svg, pngSize);
+      downloadBlob(blob, logoPngFileName(index, pngSize));
     } catch {
+      if (pngSize !== 1024) {
+        setError("Could not make that PNG size in your browser. Try 1024 px, or the SVG download.");
+        return;
+      }
       // Server-side fallback (Sharp) when the browser conversion fails.
       try {
         const res = await fetch("/api/logo/png", {
@@ -338,6 +345,23 @@ export function LogoTool() {
           ) : variants.length ? (
             <div>
               <p className="font-medium text-muted-fg dark:text-slate-300">Pick a variant to preview it as a mockup:</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Label htmlFor="logo-png-size">PNG size</Label>
+                <Select
+                  id="logo-png-size"
+                  value={String(pngSize)}
+                  onChange={(e) => setPngSize(Number(e.target.value))}
+                >
+                  {LOGO_PNG_SIZES.map((sz) => (
+                    <option key={sz.px} value={sz.px}>
+                      {sz.label} — {sz.use}
+                    </option>
+                  ))}
+                </Select>
+                <span className="text-sm text-muted-fg dark:text-slate-400">
+                  512 for a profile picture, 32 for a website favicon.
+                </span>
+              </div>
               <div className="mt-3 grid grid-cols-3 gap-3" role="list">
                 {variants.map((svg, i) => (
                   <div key={i} role="listitem" className={`rounded-[3px] border-2 p-2 ${selected === i ? "border-brand bg-cream dark:bg-slate-800" : "border-line bg-white dark:bg-slate-900"}`}>
@@ -359,8 +383,8 @@ export function LogoTool() {
                       </Button>
                     </div>
                     <div className="mt-1 flex flex-wrap gap-1">
-                      <Button type="button" variant="secondary" className="min-h-[44px] flex-1 px-1" onClick={() => downloadPng(svg, i)} aria-label={`Download variant ${i + 1} as PNG 1024 pixels`}>
-                        <Download size={14} aria-hidden="true" /> PNG 1024
+                      <Button type="button" variant="secondary" className="min-h-[44px] flex-1 px-1" onClick={() => downloadPng(svg, i)} aria-label={`Download variant ${i + 1} as PNG ${pngSize} pixels`}>
+                        <Download size={14} aria-hidden="true" /> PNG {pngSize}
                       </Button>
                       <Button type="button" variant="outline" className="min-h-[44px] flex-1 px-1" onClick={() => copySvg(svg, i)} aria-label={`Copy variant ${i + 1} SVG code`}>
                         {copied === i ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} {copied === i ? "Copied" : "Copy SVG"}

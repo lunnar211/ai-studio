@@ -4,7 +4,7 @@ import { BackgroundRemoverTool } from "./BackgroundRemoverTool";
 export const metadata: Metadata = {
   title: "Free Background Remover — Remove Photo Background in Your Browser",
   description:
-    "Remove the background from any photo, free and unlimited. The photo never leaves your device — removal runs in your browser. Download a transparent PNG or a JPG on white. No account, no watermark.",
+    "Remove the background from any photo, free and unlimited. The photo never leaves your device — removal runs in your browser. Download a transparent PNG, or put the cut-out on a colour (white, black, or your own) and download that. No account, no watermark.",
   openGraph: {
     title: "Free Background Remover | AI Studio",
     description:
@@ -83,7 +83,7 @@ export default function BackgroundRemoverPage() {
         <ol className="mt-3 list-decimal space-y-2 pl-6">
           <li>Use a photo where the subject stands out from the background — a person against a wall, a product on a table.</li>
           <li>Plain backgrounds give the cleanest edge. A background the same colour as the subject confuses any remover.</li>
-          <li>Download the PNG when you need transparency (shop listings, designs, stickers). Download the JPG when you just want a clean photo on white.</li>
+          <li>Download the PNG when you need transparency (shop listings, designs, stickers). Or pick a background colour under the result — white for a clean shop listing, your brand colour for a profile picture — and download the JPG or PNG on that colour.</li>
         </ol>
         <h3 className="mt-6 text-lg font-bold">Good uses</h3>
         <p className="mt-1 text-muted-fg dark:text-slate-300">
