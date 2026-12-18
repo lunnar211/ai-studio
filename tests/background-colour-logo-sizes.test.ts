@@ -82,3 +82,16 @@ describe("ai studio visual fixes (18 Dec 2026 health check)", () => {
     expect(src).not.toContain("setPngUrl(null)");
   });
 });
+
+describe("logo PNG size fallback (live 512px failure, 18 Dec 2026)", () => {
+  it("server PNG route accepts only the offered sizes", () => {
+    const src = readFileSync(join(process.cwd(), "app/api/logo/png/route.ts"), "utf8");
+    expect(src).toContain("z.literal(512)");
+    expect(src).toContain("parsed.data.size ?? 1024");
+  });
+  it("client pins raster size and falls back to server at picked size", () => {
+    const src = readFileSync(join(process.cwd(), "app/logo-generator/LogoTool.tsx"), "utf8");
+    expect(src).toContain('width="${px}"');
+    expect(src).toContain("size: pngSize");
+  });
+});

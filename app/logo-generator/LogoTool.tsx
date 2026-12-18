@@ -39,7 +39,13 @@ const STAGES = [
 ];
 
 async function svgToPngBlob(svg: string, px = 1024): Promise<Blob> {
-  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+  // Generated SVGs carry a viewBox but no width/height; some browsers
+  // then rasterise at a default size and fail or blur at other sizes.
+  // Pin the raster size on the root element before loading it.
+  const sized = /<svg[^>]*\swidth=/.test(svg)
+    ? svg
+    : svg.replace(/<svg/, `<svg width="${px}" height="${px}"`);
+  const url = URL.createObjectURL(new Blob([sized], { type: "image/svg+xml;charset=utf-8" }));
   try {
     const img = new Image();
     await new Promise<void>((resolve, reject) => {
@@ -228,19 +234,16 @@ export function LogoTool() {
       const blob = await svgToPngBlob(svg, pngSize);
       downloadBlob(blob, logoPngFileName(index, pngSize));
     } catch {
-      if (pngSize !== 1024) {
-        setError("Could not make that PNG size in your browser. Try 1024 px, or the SVG download.");
-        return;
-      }
-      // Server-side fallback (Sharp) when the browser conversion fails.
+      // Server-side fallback (Sharp) when the browser conversion fails,
+      // at the same size the visitor picked.
       try {
         const res = await fetch("/api/logo/png", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ svg }),
+          body: JSON.stringify({ svg, size: pngSize }),
         });
         if (!res.ok) throw new Error("server conversion failed");
-        downloadBlob(await res.blob(), `logo-${index + 1}.png`);
+        downloadBlob(await res.blob(), logoPngFileName(index, pngSize));
       } catch {
         setError("Could not download the PNG. Try the SVG download instead.");
       }
