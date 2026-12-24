@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     description: "Generate an original logo from a description, and enhance your photos. Free tier, no account needed.",
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "AI Studio — Free AI Logo Generator and Photo Enhancer" }],
   },
+  other: { "google-adsense-account": "ca-pub-2231619318636842" },
   twitter: {
     card: "summary_large_image",
     title: "AI Studio — Free AI Logo Generator and Photo Enhancer",
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${playfair.variable}`}>
       <body className="min-h-screen">
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2231619318636842" crossOrigin="anonymous"></script>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-4 focus:py-2 focus:font-semibold">
             Skip to main content
