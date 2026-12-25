@@ -60,7 +60,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="border-t-2 border-line px-4 py-4 text-center text-sm text-muted-fg">
-        © {new Date().getFullYear()} AI Studio. All rights reserved.
+        © {new Date().getFullYear()} AI Studio. Created and owned by Dipesh Karki from Nepal. All rights reserved.
       </div>
     </footer>
   );
