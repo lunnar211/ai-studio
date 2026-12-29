@@ -204,7 +204,11 @@ export function LogoTool() {
         setVariants(list);
         trackEvent("logo_generate");
         setSelected(0);
-        setNotice("One request gives 3 variants. Logo generation is free and unlimited.");
+        setNotice(
+          list.length >= 3
+            ? "One request gives 3 variants. Logo generation is free and unlimited."
+            : `Only ${list.length} variant${list.length === 1 ? "" : "s"} came back this time — the AI service was busy. Generate again for a full set of 3; it is free and unlimited.`,
+        );
       }
     } catch {
       setError("Could not reach the server. Check your connection and try again.");
