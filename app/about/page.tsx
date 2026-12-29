@@ -14,7 +14,21 @@ export default function About() {
       <ul className="mt-3 list-disc space-y-2 pl-6">
         <li><strong>AI Logo Generator:</strong> original SVG logos from a short description, downloadable as SVG or 1024px PNG.</li>
         <li><strong>AI Photo Enhancer:</strong> sharper, upscaled photos with a before/after comparison and an honest AI or standard-quality label.</li>
+        <li><strong>Background Remover:</strong> a transparent PNG from your photo, processed in your browser so the photo is never uploaded.</li>
+        <li><strong>Image Generator:</strong> a finished picture from a text description (sign-in required, daily free allowance).</li>
+        <li><strong>QR Code Generator:</strong> codes for links, menus, Wi-Fi, text, email or phone, drawn in your browser and downloadable as PNG or SVG.</li>
+        <li><strong>Audio Cleaner:</strong> noise gate, trim and normalize in your browser, downloaded as WAV; the file never leaves your device.</li>
       </ul>
+      <h2 className="mt-8 text-2xl font-bold">Who makes AI Studio, and how to judge it</h2>
+      <p className="mt-3 text-muted-fg dark:text-slate-300">
+        AI Studio is built and run by Dipesh Karki from Nepal. The honest-labelling rule runs through
+        every tool: if a photo result used standard sharpening instead of AI upscaling, the page says
+        so; if colorize and restore are unavailable, the page says that too instead of pretending.
+        Guides for common jobs — a logo for a coffee shop, tech startup or fitness studio, colorizing
+        a black-and-white photo, restoring old photos — are linked from the home page and explain what
+        each tool can and cannot do before you upload anything. Questions and bug reports go through
+        the contact page; common questions are answered on the FAQ page.
+      </p>
       <h2 className="mt-8 text-2xl font-bold">How we handle your files</h2>
       <p className="mt-3 text-muted-fg dark:text-slate-300">
         Files are processed on our server and deleted immediately after processing (max 60 minutes in any case).
