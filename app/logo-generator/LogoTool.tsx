@@ -8,6 +8,14 @@ import { Alert, Label, TextInput, TextArea, Select } from "@/components/ui/field
 import { TurnstileWidget } from "@/components/site/TurnstileWidget";
 import LogoGallery from "@/components/LogoGallery";
 import { LOGO_PNG_SIZES, logoPngFileName } from "@/lib/browser/logo-sizes";
+import {
+  CHECKERBOARD_CSS,
+  LOGO_PALETTES,
+  LOGO_PREVIEW_BACKGROUNDS,
+  logoPngFileNameWithBackground,
+  paletteByColours,
+  previewBackgroundById,
+} from "@/lib/browser/logo-palettes";
 
 // Mockup preview is client-only and below the fold: lazy-load it so the
 // generator page's first paint stays light.
@@ -38,7 +46,7 @@ const STAGES = [
   "Polishing 3 variants…",
 ];
 
-async function svgToPngBlob(svg: string, px = 1024): Promise<Blob> {
+async function svgToPngBlob(svg: string, px = 1024, fill: string | null = null): Promise<Blob> {
   // Generated SVGs carry a viewBox but no width/height; some browsers
   // then rasterise at a default size and fail or blur at other sizes.
   // Pin the raster size on the root element before loading it.
@@ -58,6 +66,10 @@ async function svgToPngBlob(svg: string, px = 1024): Promise<Blob> {
     canvas.height = px;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("canvas unavailable");
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fillRect(0, 0, px, px);
+    }
     ctx.drawImage(img, 0, 0, px, px);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("PNG conversion failed");
@@ -91,6 +103,7 @@ export function LogoTool() {
   const [copied, setCopied] = useState<number | null>(null);
   const [regenIndex, setRegenIndex] = useState<number | null>(null);
   const [pngSize, setPngSize] = useState(1024);
+  const [previewBg, setPreviewBg] = useState("transparent");
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -230,10 +243,15 @@ export function LogoTool() {
   async function downloadPng(svg: string, index: number) {
     setError("");
     trackEvent("logo_download");
+    const bg = previewBackgroundById(previewBg);
     try {
-      const blob = await svgToPngBlob(svg, pngSize);
-      downloadBlob(blob, logoPngFileName(index, pngSize));
+      const blob = await svgToPngBlob(svg, pngSize, bg.fill);
+      downloadBlob(blob, logoPngFileNameWithBackground(index, pngSize, bg.id));
     } catch {
+      if (bg.fill) {
+        setError("Could not download the PNG on that background. Pick Transparent and try again, or use the SVG download.");
+        return;
+      }
       // Server-side fallback (Sharp) when the browser conversion fails,
       // at the same size the visitor picked.
       try {
@@ -324,6 +342,28 @@ export function LogoTool() {
           <div className="mt-4">
             <Label htmlFor="logo-colors">Colours</Label>
             <TextInput id="logo-colors" value={colors} maxLength={120} onChange={(e) => setColors(e.target.value)} placeholder="pink and cyan" />
+            <div className="mt-2 flex flex-wrap gap-2" aria-label="Colour palettes">
+              {LOGO_PALETTES.map((palette) => {
+                const active = paletteByColours(colors)?.id === palette.id;
+                return (
+                  <button
+                    key={palette.id} type="button"
+                    onClick={() => setColors(palette.colours)}
+                    aria-pressed={active}
+                    aria-label={`Use ${palette.name} colours: ${palette.colours}`}
+                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-[3px] border-2 px-2 py-1 font-medium hover:border-brand dark:bg-slate-900 ${active ? "border-brand bg-cream dark:bg-slate-800" : "border-line bg-white"}`}
+                  >
+                    <span className="flex overflow-hidden rounded-full border border-line" aria-hidden="true">
+                      {palette.swatches.map((hex) => (
+                        <span key={hex} className="h-4 w-4" style={{ backgroundColor: hex }} />
+                      ))}
+                    </span>
+                    {palette.name}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-1 text-muted-fg dark:text-slate-400">Pick a palette, or type your own colours above.</p>
           </div>
           <div className="mt-4"><TurnstileWidget onToken={setToken} /></div>
           {error && <div className="mt-4"><Alert kind="error">{error}</Alert></div>}
@@ -365,13 +405,35 @@ export function LogoTool() {
                   512 for a profile picture, 32 for a website favicon.
                 </span>
               </div>
-              <div className="mt-3 grid grid-cols-3 gap-3" role="list">
+              <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Preview and PNG background">
+                <span className="font-medium">Background</span>
+                {LOGO_PREVIEW_BACKGROUNDS.map((bg) => (
+                  <button
+                    key={bg.id} type="button"
+                    onClick={() => setPreviewBg(bg.id)}
+                    aria-pressed={previewBg === bg.id}
+                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-[3px] border-2 px-3 py-1 font-medium hover:border-brand dark:bg-slate-900 ${previewBg === bg.id ? "border-brand bg-cream dark:bg-slate-800" : "border-line bg-white"}`}
+                  >
+                    <span
+                      className="h-4 w-4 rounded-full border border-line"
+                      style={{ background: bg.css ?? CHECKERBOARD_CSS }}
+                      aria-hidden="true"
+                    />
+                    {bg.name}
+                  </button>
+                ))}
+                <span className="text-sm text-muted-fg dark:text-slate-400">
+                  Check your logo on dark, or download the PNG with that background filled in.
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-1 gap-3 min-[520px]:grid-cols-3" role="list">
                 {variants.map((svg, i) => (
                   <div key={i} role="listitem" className={`rounded-[3px] border-2 p-2 ${selected === i ? "border-brand bg-cream dark:bg-slate-800" : "border-line bg-white dark:bg-slate-900"}`}>
                     <button
                       type="button"
                       onClick={() => setSelected(i)}
-                      className="block aspect-square w-full overflow-hidden rounded-[3px] bg-cream focus:outline-none focus:ring-2 focus:ring-brand dark:bg-slate-800 [&>svg]:h-full [&>svg]:w-full"
+                      style={{ background: previewBackgroundById(previewBg).css ?? CHECKERBOARD_CSS }}
+                      className="block aspect-square w-full overflow-hidden rounded-[3px] focus:outline-none focus:ring-2 focus:ring-brand [&>svg]:h-full [&>svg]:w-full"
                       aria-label={`Select logo variant ${i + 1}`}
                       aria-pressed={selected === i}
                     >
